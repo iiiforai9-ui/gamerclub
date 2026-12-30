@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GAMER Club — Telegram Web App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg-page: #f5f6f8;
+      --bg-surface: #ffffff;
+      --border-subtle: #e5e7eb;
+      --gamer-red: #e60000;
+      --gamer-red-dark: #c40000;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #eaedf2;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        padding: 18px 0;
+        background: radial-gradient(circle at 50% 0%, #f8e9e9 0%, #e5e7eb 55%, #dfe3ea 100%);
+      }
+      .app-shell {
+        min-height: calc(100vh - 36px);
+        max-height: calc(100vh - 36px);
+        border-radius: 30px;
+        border: 1px solid rgba(17, 24, 39, 0.08);
+        box-shadow: 0 28px 70px rgba(17, 24, 39, 0.16);
+      }
+      .app-scroll {
+        overflow-y: auto;
+        flex: 1;
+      }
+    }
+
+    .app-scroll {
+      padding-bottom: 104px;
+      scrollbar-width: none;
+    }
+    .app-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      scrollbar-width: none;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      box-shadow: 0 4px 18px rgba(17, 24, 39, 0.04);
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, #ffffff 0%, #fff7f7 100%);
+      border: 1px solid #fecaca;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(230, 0, 0, 0.07);
+    }
+
+    /* Bottom Navigation Dock */
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: 410px;
+      z-index: 40;
+    }
+    @media (min-width: 480px) {
+      .bottom-nav-wrap {
+        position: absolute;
+        bottom: 12px;
+      }
+    }
+
+    .bottom-nav {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid #e5e7eb;
+      border-radius: 24px;
+      padding: 6px;
+      box-shadow: 0 12px 36px rgba(17, 24, 39, 0.12);
+    }
+
+    .nav-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 4px;
+      border-radius: 18px;
+      color: #6b7280;
+      font-size: 10px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--gamer-red);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(230, 0, 0, 0.28);
+    }
+
+    /* PC Tiles */
+    .pc-tile {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .pc-tile:active {
+      transform: scale(0.95);
+    }
+
+    .pc-free {
+      background: #ffffff;
+      border: 1.5px solid #d1fae5;
+      color: #111827;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.08);
+    }
+    .pc-free:hover {
+      border-color: #10b981;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.16);
+    }
+
+    .pc-busy {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      color: #9ca3af;
+    }
+
+    .pc-booked {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+    }
+
+    /* Progress ring animation */
+    .ring-progress {
+      transition: stroke-dashoffset 0.5s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Modal sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+      border-radius: 26px 26px 0 0;
+      padding: 18px 18px 26px;
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease-out;
+      box-shadow: 0 -10px 40px rgba(17, 24, 39, 0.15);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-pane {
+      animation: fadeSlideUp 0.2s ease;
+    }
+
+    /* Payment buttons */
+    .btn-payme {
+      background: linear-gradient(135deg, #00cccc 0%, #00a3a6 100%);
+      color: #052e30;
+    }
+    .btn-click {
+      background: linear-gradient(135deg, #0088ff 0%, #0066cc 100%);
+      color: #ffffff;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      width: calc(100% - 32px);
+      max-width: 396px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: #111827;
+      color: #ffffff;
+      box-shadow: 0 14px 32px rgba(17, 24, 39, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      animation: fadeSlideUp 0.2s ease;
+    }
+
+    /* Case roulette */
+    .case-track {
+      display: flex;
+      gap: 10px;
+      transition: transform 3s cubic-bezier(0.12, 0.82, 0.14, 1);
+      will-change: transform;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast {
+      animation: spin 0.7s linear infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Original Logo Image (place your logo.png next to this HTML file) -->
+        <div class="flex items-center gap-2 shrink-0">
+          <img
+            src="logo.png"
+            alt="GAMER CLUB"
+            class="h-8 w-auto max-w-[40px] object-contain shrink-0 rounded-md"
+            onerror="this.style.display='none'"
+          />
+          <div class="leading-none flex flex-col justify-center">
+            <span class="text-[17px] font-black italic tracking-tight text-[#E60000] uppercase">GAMER CLUB</span>
+          </div>
+        </div>
+
+        <!-- Branch Dropdown Pill + Lang + Sound -->
+        <div class="flex items-center gap-1.5">
+          <div class="relative">
+            <button onclick="toggleBranchMenu()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200/80 border border-gray-200 text-xs font-bold text-gray-900 transition">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-red-600"></i>
+              <span id="headerBranchName" class="max-w-[82px] truncate">Нукус, 79А</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-gray-500"></i>
+            </button>
+            <div id="branchDropdown" class="hidden absolute right-0 mt-1.5 w-52 bg-white border border-gray-200 rounded-2xl shadow-xl p-1.5 z-50"></div>
+          </div>
+
+          <button id="langToggle" onclick="toggleLang()" class="px-2.5 py-1.5 rounded-xl bg-gray-100 border border-gray-200 text-xs font-extrabold text-gray-800 hover:border-red-300 transition">
+            RU
+          </button>
+
+          <button onclick="toggleSound()" class="p-1.5 rounded-xl bg-gray-100 border border-gray-200 text-gray-700 hover:border-red-300 transition" aria-label="Sound">
+            <i data-lucide="volume-2" class="w-4 h-4" id="soundIcon"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable Content -->
+    <main class="app-scroll px-4 pt-4" id="mainScroll">
+      <!-- ================= TAB 1: ЗАЛЫ (PC MAP) ================= -->
+      <section id="tab-halls" class="tab-pane space-y-4">
+        <!-- Compact Live Status Hero Card -->
+        <div class="hero-card p-4">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex-1">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700 mb-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span data-i18n="liveStatus">ОНЛАЙН СТАТУС</span>
+              </div>
+              <div class="text-[32px] font-black leading-none text-gray-900 tracking-tight">
+                <span id="heroFreeCount">46</span>
+                <span class="text-sm font-bold text-gray-500 ml-0.5" data-i18n="freePcsLabel">свободных ПК</span>
+              </div>
+              <div class="flex items-center gap-3 mt-2 text-[11px] font-semibold text-gray-500">
+                <span><span data-i18n="totalLabel">Всего</span>: <strong class="text-gray-900" id="heroTotalCount">62</strong></span>
+                <span>•</span>
+                <span><span data-i18n="busyLabel">Занято</span>: <strong class="text-gray-900" id="heroBusyCount">16</strong></span>
+              </div>
+            </div>
+
+            <!-- Circular Progress Ring -->
+            <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+              <svg class="w-20 h-20" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#f3f4f6" stroke-width="7"></circle>
+                <circle id="statusRing" class="ring-progress" cx="40" cy="40" r="32" fill="none" stroke="#e60000" stroke-width="7" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="52"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-sm font-black text-gray-900" id="heroFreePct">74%</span>
+                <span class="text-[9px] font-semibold text-gray-400" data-i18n="pctFree">своб.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick CTA Row -->
+          <div class="grid grid-cols-2 gap-2.5 mt-4">
+            <button onclick="scrollToPcGrid()" class="py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-md shadow-red-600/20 transition active:scale-95">
+              <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+              <span data-i18n="ctaPickPc">Выбрать ПК</span>
+            </button>
+            <button onclick="switchTab('profile'); openTopupModal()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-gray-900 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+              <i data-lucide="wallet" class="w-3.5 h-3.5 text-red-600"></i>
+              <span data-i18n="ctaTopup">Пополнить</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Zone Pill Filters -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5" id="zoneFilters">
+          <button onclick="setZone('all')" data-zone="all" class="zone-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-gray-900 text-white shadow-sm">Все</button>
+          <button onclick="setZone('VIP')" data-zone="VIP" class="zone-btn px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200">VIP</button>
+          <button onclick="setZone('BootCamp')" data-zone="BootCamp" class="zone-btn px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200">BootCamp</button>
+          <button onclick="setZone('Standard')" data-zone="Standard" class="zone-btn px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200">Standard</button>
+          <button onclick="setZone('PlayStation')" data-zone="PlayStation" class="zone-btn px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200">PlayStation</button>
+        </div>
+
+        <!-- Interactive PC Map -->
+        <div class="card p-4" id="pcMapSection">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-gray-900" data-i18n="hallMapTitle">Схема зала</h2>
+              <p class="text-[11px] text-gray-500" data-i18n="hallMapSub">Нажмите на свободный ПК для брони</p>
+            </div>
+            <button onclick="refreshMap()" class="p-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition" title="Обновить">
+              <i data-lucide="refresh-cw" class="w-4 h-4" id="refreshIcon"></i>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3 text-[11px] font-medium text-gray-500 mb-3 pb-2.5 border-b border-gray-100">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span data-i18n="legendFree">Свободен</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span data-i18n="legendBooked">Бронь</span></span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-gray-300"></span><span data-i18n="legendBusy">Занят</span></span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2" id="pcGrid"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: ПРАЙС ================= -->
+      <section id="tab-prices" class="tab-pane hidden space-y-3.5">
+        <div class="px-1">
+          <h2 class="text-lg font-black text-gray-900" data-i18n="pricesTitle">Тарифы и пакеты</h2>
+          <p class="text-xs text-gray-500" data-i18n="pricesSub">Актуальные цены в сумах для выбранного филиала</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3" id="priceCards"></div>
+      </section>
+
+      <!-- ================= TAB 3: ПРОФИЛЬ ================= -->
+      <section id="tab-profile" class="tab-pane hidden space-y-4">
+        <!-- Player Card -->
+        <div class="card p-4">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-13 h-13 p-0.5 rounded-full bg-gradient-to-tr from-red-600 to-rose-400 shrink-0">
+              <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-base font-black text-red-600">
+                GM
+              </div>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-base font-black text-gray-900 truncate">Alex_GAMER</div>
+              <div class="text-xs font-medium text-gray-500">ID клуба: <span class="font-bold text-gray-700">#7429</span></div>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-red-50 text-red-600 border border-red-100">PRO</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-gray-50 border border-gray-200 p-3">
+              <div class="text-[11px] font-semibold text-gray-500 mb-0.5" data-i18n="balanceLabel">Баланс</div>
+              <div class="text-lg font-black text-gray-900"><span id="profileBalance">65 000</span> <span class="text-[11px] font-bold text-gray-500">сум</span></div>
+            </div>
+            <div class="rounded-2xl bg-red-50/70 border border-red-100 p-3">
+              <div class="text-[11px] font-semibold text-red-600 mb-0.5" data-i18n="bonusLabel">Бонусы</div>
+              <div class="text-lg font-black text-red-600"><span id="profileBonus">12 500</span> <span class="text-[11px] font-bold text-red-400">баллов</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Top-up Section (Payme / Click) -->
+        <div class="card p-4" id="topupCard">
+          <h3 class="text-sm font-extrabold text-gray-900 mb-2.5" data-i18n="topupTitle">Пополнить баланс</h3>
+
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button onclick="selectTopupChip(50000)" data-chip="50000" class="chip-btn py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800 hover:border-red-400 transition">50 000 сум</button>
+            <button onclick="selectTopupChip(100000)" data-chip="100000" class="chip-btn py-2 rounded-xl bg-red-50 border border-red-500 text-xs font-bold text-red-600 transition">100 000 сум</button>
+            <button onclick="selectTopupChip(200000)" data-chip="200000" class="chip-btn py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800 hover:border-red-400 transition">200 000 сум</button>
+            <button onclick="selectTopupChip(500000)" data-chip="500000" class="chip-btn py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800 hover:border-red-400 transition">500 000 сум</button>
+          </div>
+
+          <input id="topupAmountInput" type="number" min="10000" step="5000" value="100000" class="w-full px-3.5 py-2.5 mb-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 font-bold text-sm focus:outline-none focus:border-red-500 focus:bg-white transition" />
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="runTopup('Payme')" class="btn-payme py-3 rounded-xl font-black text-sm shadow-sm active:scale-95 transition">
+              Payme
+            </button>
+            <button onclick="runTopup('Click')" class="btn-click py-3 rounded-xl font-black text-sm shadow-sm active:scale-95 transition">
+              Click
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Bookings -->
+        <div class="card p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-sm font-extrabold text-gray-900" data-i18n="activeBookings">Активные брони</h3>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600" id="bookingsCount">0</span>
+          </div>
+          <div id="bookingsList" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="card p-4">
+          <h3 class="text-sm font-extrabold text-gray-900 mb-2.5" data-i18n="historyTitle">История операций</h3>
+          <div id="txList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: КЕЙСЫ ================= -->
+      <section id="tab-cases" class="tab-pane hidden space-y-4">
+        <div class="card p-4 text-center">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-red-50 border border-red-200 text-[10px] font-bold text-red-600 mb-2">
+            GAMER CASE
+          </span>
+          <h2 class="text-xl font-black text-gray-900 mb-1" data-i18n="caseTitle">Испытай удачу</h2>
+          <p class="text-xs text-gray-500 mb-4" data-i18n="caseSub">Крути рулетку и забирай бонусы на баланс, часы игры и напитки</p>
+
+          <!-- Roulette Window -->
+          <div class="relative overflow-hidden rounded-2xl bg-gray-50 border border-gray-200 py-4 mb-4">
+            <div class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[3px] bg-red-600 z-10 shadow-[0_0_10px_rgba(230,0,0,0.6)]"></div>
+            <div class="case-track px-4" id="caseTrack"></div>
+          </div>
+
+          <button id="spinBtn" onclick="spinCase()" class="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-lg shadow-red-600/25 transition active:scale-95">
+            <span data-i18n="spinBtn">Открыть кейс (Бесплатное демо)</span>
+          </button>
+
+          <div id="caseResult" class="mt-3 text-xs font-bold text-gray-800 min-h-[18px]"></div>
+        </div>
+
+        <!-- Prize Pool -->
+        <div class="card p-4">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-3" data-i18n="prizePool">Что внутри кейса</h3>
+          <div class="grid grid-cols-2 gap-2" id="prizePoolGrid"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 5: ФИЛИАЛЫ ================= -->
+      <section id="tab-branches" class="tab-pane hidden space-y-3.5">
+        <div class="px-1">
+          <h2 class="text-lg font-black text-gray-900" data-i18n="branchesTitle">Наши филиалы</h2>
+          <p class="text-xs text-gray-500" data-i18n="branchesSub">Работаем круглосуточно 24/7 во всех локациях</p>
+        </div>
+
+        <div id="branchesCards" class="space-y-3"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Dock -->
+    <div class="bottom-nav-wrap">
+      <nav class="bottom-nav grid grid-cols-5 gap-1">
+        <button class="nav-btn active" data-tab="halls" onclick="switchTab('halls')">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span data-i18n="navHalls">Залы</span>
+        </button>
+        <button class="nav-btn" data-tab="prices" onclick="switchTab('prices')">
+          <i data-lucide="tag" class="w-4 h-4"></i>
+          <span data-i18n="navPrices">Прайс</span>
+        </button>
+        <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+          <i data-lucide="user" class="w-4 h-4"></i>
+          <span data-i18n="navProfile">Профиль</span>
+        </button>
+        <button class="nav-btn" data-tab="cases" onclick="switchTab('cases')">
+          <i data-lucide="gift" class="w-4 h-4"></i>
+          <span data-i18n="navCases">Кейсы</span>
+        </button>
+        <button class="nav-btn" data-tab="branches" onclick="switchTab('branches')">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          <span data-i18n="navBranches">Филиалы</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- BOOKING BOTTOM-SHEET MODAL -->
+  <div id="bookingModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'bookingModal')">
+    <div class="modal-sheet">
+      <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-3.5"></div>
+
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 mb-1" id="modalPcZone">VIP</span>
+          <h3 class="text-xl font-black text-gray-900" id="modalPcTitle">ПК #12</h3>
+          <div class="text-xs text-gray-500" id="modalBranchName">Нукус, 79А</div>
+        </div>
+        <button onclick="closeModal('bookingModal')" class="p-2 rounded-xl bg-gray-100 text-gray-500 hover:bg-gray-200 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Start Time -->
+      <div class="mb-3.5">
+        <div class="text-xs font-bold text-gray-700 mb-2">Время старта</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="selectStartTime(this, 'Сейчас')" class="time-btn py-2 rounded-xl text-xs font-bold bg-red-600 text-white border border-red-600">Сейчас</button>
+          <button onclick="selectStartTime(this, 'Через 30 мин')" class="time-btn py-2 rounded-xl text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200">+30 мин</button>
+          <button onclick="selectStartTime(this, 'В 20:00')" class="time-btn py-2 rounded-xl text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200">В 20:00</button>
+        </div>
+      </div>
+
+      <!-- Duration -->
+      <div class="mb-3.5">
+        <div class="text-xs font-bold text-gray-700 mb-2">Длительность</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="selectDuration(this, '1 час', 1)" class="dur-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-red-50 text-red-700 border border-red-500 flex justify-between">
+            <span>1 ч</span><span id="dur1h">15 000</span>
+          </button>
+          <button onclick="selectDuration(this, '3 часа', 2.6)" class="dur-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200 flex justify-between">
+            <span>3 ч</span><span id="dur3h">39 000</span>
+          </button>
+          <button onclick="selectDuration(this, '5 часов', 4.1)" class="dur-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200 flex justify-between">
+            <span>5 ч</span><span id="dur5h">61 500</span>
+          </button>
+          <button onclick="selectDuration(this, 'Ночь (10 ч)', 0)" class="dur-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200 flex justify-between">
+            <span>Ночь</span><span>55 000</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Snack -->
+      <div class="mb-4">
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-gray-50 border border-gray-200 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">⚡</span>
+            <div>
+              <div class="text-xs font-bold text-gray-900">Добавить энергетик к месту</div>
+              <div class="text-[11px] text-gray-500">Подадут охлаждённым к началу игры</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-gray-700">+15 000</span>
+            <input type="checkbox" id="snackCheckbox" onchange="updateBookingTotal()" class="w-4 h-4 accent-red-600 rounded" />
+          </div>
+        </label>
+      </div>
+
+      <button onclick="confirmBooking()" class="w-full py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-lg shadow-red-600/25 transition active:scale-95">
+        Забронировать • <span id="bookingTotal">15 000</span> сум
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <script>
+    // ---------------- Web Audio API Sound FX ----------------
+    let soundOn = true;
+    let audioCtx = null;
+
+    function playClick(freq = 540, dur = 0.05) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundIcon').setAttribute('data-lucide', soundOn ? 'volume-2' : 'volume-x');
+      lucide.createIcons();
+      if (soundOn) playClick(660, 0.06);
+    }
+
+    // ---------------- RU / UZ Dictionary ----------------
+    let lang = 'ru';
+    const dict = {
+      ru: {
+        liveStatus: 'ОНЛАЙН СТАТУС',
+        freePcsLabel: 'свободных ПК',
+        totalLabel: 'Всего',
+        busyLabel: 'Занято',
+        pctFree: 'своб.',
+        ctaPickPc: 'Выбрать ПК',
+        ctaTopup: 'Пополнить',
+        hallMapTitle: 'Схема зала',
+        hallMapSub: 'Нажмите на свободный ПК для брони',
+        legendFree: 'Свободен',
+        legendBooked: 'Бронь',
+        legendBusy: 'Занят',
+        pricesTitle: 'Тарифы и пакеты',
+        pricesSub: 'Актуальные цены в сумах для выбранного филиала',
+        balanceLabel: 'Баланс',
+        bonusLabel: 'Бонусы',
+        topupTitle: 'Пополнить баланс',
+        activeBookings: 'Активные брони',
+        historyTitle: 'История операций',
+        caseTitle: 'Испытай удачу',
+        caseSub: 'Крути рулетку и забирай бонусы на баланс, часы игры и напитки',
+        spinBtn: 'Открыть кейс (Бесплатное демо)',
+        prizePool: 'Что внутри кейса',
+        branchesTitle: 'Наши филиалы',
+        branchesSub: 'Работаем круглосуточно 24/7 во всех локациях',
+        navHalls: 'Залы',
+        navPrices: 'Прайс',
+        navProfile: 'Профиль',
+        navCases: 'Кейсы',
+        navBranches: 'Филиалы'
+      },
+      uz: {
+        liveStatus: 'ONLAYN HOLAT',
+        freePcsLabel: 'bo‘sh PK',
+        totalLabel: 'Jami',
+        busyLabel: 'Band',
+        pctFree: 'bo‘sh',
+        ctaPickPc: 'PK tanlash',
+        ctaTopup: 'To‘ldirish',
+        hallMapTitle: 'Zal xaritasi',
+        hallMapSub: 'Bron qilish uchun bo‘sh PKni bosing',
+        legendFree: 'Bo‘sh',
+        legendBooked: 'Bron',
+        legendBusy: 'Band',
+        pricesTitle: 'Tariflar va paketlar',
+        pricesSub: 'Tanlangan filial uchun so‘mdagi narxlar',
+        balanceLabel: 'Balans',
+        bonusLabel: 'Bonuslar',
+        topupTitle: 'Balansni to‘ldirish',
+        activeBookings: 'Faol bronlar',
+        historyTitle: 'Amallar tarixi',
+        caseTitle: 'Omadingni sina',
+        caseSub: 'Ruletkani aylantirib balans, soat va ichimlik yutib ol',
+        spinBtn: 'Keysni ochish (Bepul demo)',
+        prizePool: 'Keys ichida nima bor',
+        branchesTitle: 'Bizning filiallar',
+        branchesSub: 'Barcha manzillarda 24/7 ishlaymiz',
+        navHalls: 'Zallar',
+        navPrices: 'Narxlar',
+        navProfile: 'Profil',
+        navCases: 'Keyslar',
+        navBranches: 'Filiallar'
+      }
+    };
+
+    function toggleLang() {
+      lang = lang === 'ru' ? 'uz' : 'ru';
+      document.getElementById('langToggle').textContent = lang.toUpperCase();
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[lang][key]) el.textContent = dict[lang][key];
+      });
+      playClick(600, 0.05);
+      showToast(lang === 'ru' ? 'Язык: Русский' : 'Til: O‘zbekcha');
+    }
+
+    // ---------------- Branches Data ----------------
+    const branches = [
+      {
+        id: 'nukus',
+        short: 'Нукус, 79А',
+        address: 'г. Ташкент, ул. Нукус, 79А',
+        desc: 'Главный филиал с топовым железом, турнирной сценой и зоной PlayStation.',
+        total: 62,
+        freeInit: 46,
+        phone: '+998 90 123-45-67'
+      },
+      {
+        id: 'karasaray',
+        short: 'Карасарай',
+        address: 'г. Ташкент, ул. Карасарай',
+        desc: 'Уютный зал для командных каток, праймов с друзьями и вечерних ивентов.',
+        total: 40,
+        freeInit: 27,
+        phone: '+998 90 234-56-78'
+      },
+      {
+        id: 'keles',
+        short: 'Келес',
+        address: 'Ташкентская обл., ул. Келес, Богиэрам 1',
+        desc: 'Новый просторный филиал с современной атмосферой и VIP-комнатами.',
+        total: 32,
+        freeInit: 21,
+        phone: '+998 90 345-67-89'
+      }
+    ];
+
+    function buildPcs(total, freeTarget) {
+      const list = [];
+      for (let i = 1; i <= total; i++) {
+        let zone = 'Standard';
+        let rate = 15000;
+        if (i <= 5) {
+          zone = 'BootCamp';
+          rate = 25000;
+        } else if (i <= 9) {
+          zone = 'PlayStation';
+          rate = 30000;
+        } else if (i <= Math.round(total * 0.38)) {
+          zone = 'VIP';
+          rate = 22000;
+        }
+        list.push({ id: i, zone, rate, status: 'busy' });
+      }
+      let assigned = 0;
+      for (let i = 0; i < total && assigned < freeTarget; i++) {
+        if (i % 3 !== 1 || total - i <= freeTarget - assigned) {
+          list[i].status = 'free';
+          assigned++;
+        }
+      }
+      return list;
+    }
+
+    const state = {
+      branchId: 'nukus',
+      zoneFilter: 'all',
+      balance: 65000,
+      bonus: 12500,
+      pcs: {},
+      bookings: [],
+      transactions: [
+        { title: 'Пополнение Payme', amount: '+100 000 сум', time: 'Вчера, 19:40', positive: true },
+        { title: 'Бронь VIP #11 (2 ч)', amount: '-44 000 сум', time: 'Вчера, 21:00', positive: false },
+        { title: 'Бонус клуба GAMER', amount: '+12 500 баллов', time: '28 дек, 14:15', positive: true }
+      ],
+      selectedPc: null,
+      startTime: 'Сейчас',
+      durLabel: '1 час',
+      durMult: 1
+    };
+
+    branches.forEach(b => {
+      state.pcs[b.id] = buildPcs(b.total, b.freeInit);
+    });
+
+    function fmt(n) {
+      return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
+    function currentBranch() {
+      return branches.find(b => b.id === state.branchId);
+    }
+
+    function showToast(text) {
+      const wrap = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span><span>${text}</span>`;
+      wrap.innerHTML = '';
+      wrap.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 2600);
+    }
+
+    // ---------------- Header Branch Switcher ----------------
+    function renderBranchDropdown() {
+      const dd = document.getElementById('branchDropdown');
+      dd.innerHTML = branches.map(b => {
+        const active = b.id === state.branchId;
+        const free = state.pcs[b.id].filter(p => p.status === 'free').length;
+        return `
+          <button onclick="pickBranch('${b.id}')" class="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between text-xs font-bold transition ${active ? 'bg-red-50 text-red-600' : 'text-gray-700 hover:bg-gray-50'}">
+            <span>${b.short}</span>
+            <span class="text-[10px] font-semibold text-emerald-600">${free} своб.</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleBranchMenu() {
+      const dd = document.getElementById('branchDropdown');
+      renderBranchDropdown();
+      dd.classList.toggle('hidden');
+      playClick(500, 0.04);
+    }
+
+    function pickBranch(id) {
+      state.branchId = id;
+      document.getElementById('branchDropdown').classList.add('hidden');
+      document.getElementById('headerBranchName').textContent = currentBranch().short;
+      renderHalls();
+      renderBranches();
+      playClick(620, 0.05);
+      showToast(`Филиал: ${currentBranch().short}`);
+    }
+
+    // ---------------- Navigation ----------------
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+      });
+      document.getElementById('mainScroll').scrollTop = 0;
+      playClick(460, 0.04);
+      if (tab === 'profile') renderProfile();
+      if (tab === 'branches') renderBranches();
+      if (tab === 'prices') renderPrices();
+    }
+
+    function scrollToPcGrid() {
+      document.getElementById('pcMapSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      playClick(520, 0.04);
+    }
+
+    // ---------------- Halls & PC Grid ----------------
+    function renderHalls() {
+      const b = currentBranch();
+      const pcs = state.pcs[b.id];
+      const freeCount = pcs.filter(p => p.status === 'free').length;
+      const busyCount = pcs.length - freeCount;
+      const pct = Math.round((freeCount / pcs.length) * 100);
+
+      document.getElementById('headerBranchName').textContent = b.short;
+      document.getElementById('heroFreeCount').textContent = freeCount;
+      document.getElementById('heroTotalCount').textContent = pcs.length;
+      document.getElementById('heroBusyCount').textContent = busyCount;
+      document.getElementById('heroFreePct').textContent = `${pct}%`;
+
+      const circ = 2 * Math.PI * 32; // 201.06
+      document.getElementById('statusRing').style.strokeDashoffset = (circ * (1 - freeCount / pcs.length)).toFixed(2);
+
+      const filtered = state.zoneFilter === 'all' ? pcs : pcs.filter(p => p.zone === state.zoneFilter);
+      const grid = document.getElementById('pcGrid');
+      grid.innerHTML = filtered.map(pc => {
+        const cls = pc.status === 'free' ? 'pc-free cursor-pointer' : pc.status === 'booked' ? 'pc-booked' : 'pc-busy';
+        const dot = pc.status === 'free' ? 'bg-emerald-500' : pc.status === 'booked' ? 'bg-amber-400' : 'bg-gray-300';
+        const zoneShort = pc.zone === 'PlayStation' ? 'PS5' : pc.zone === 'BootCamp' ? 'BC' : pc.zone;
+        return `
+          <button onclick="openBooking(${pc.id})" class="pc-tile ${cls} rounded-xl p-2 flex flex-col items-center justify-center relative">
+            <span class="w-1.5 h-1.5 rounded-full ${dot} absolute top-1.5 right-1.5"></span>
+            <span class="text-xs font-black">#${pc.id}</span>
+            <span class="text-[9px] font-semibold opacity-75">${zoneShort}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setZone(zone) {
+      state.zoneFilter = zone;
+      document.querySelectorAll('.zone-btn').forEach(btn => {
+        const active = btn.getAttribute('data-zone') === zone;
+        btn.className = active
+          ? 'zone-btn px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap bg-gray-900 text-white shadow-sm'
+          : 'zone-btn px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap bg-white text-gray-700 border border-gray-200';
+      });
+      playClick(500, 0.04);
+      renderHalls();
+    }
+
+    function refreshMap() {
+      const icon = document.getElementById('refreshIcon');
+      icon.classList.add('animate-spin-fast');
+      playClick(600, 0.04);
+      setTimeout(() => {
+        icon.classList.remove('animate-spin-fast');
+        showToast('Статусы зала обновлены');
+      }, 600);
+    }
+
+    // ---------------- Booking Modal ----------------
+    function openBooking(pcId) {
+      const b = currentBranch();
+      const pc = state.pcs[b.id].find(p => p.id === pcId);
+      if (!pc) return;
+      if (pc.status !== 'free') {
+        playClick(240, 0.07);
+        showToast(pc.status === 'booked' ? `ПК #${pc.id} уже забронирован` : `ПК #${pc.id} сейчас занят`);
+        return;
+      }
+      state.selectedPc = pc;
+      state.startTime = 'Сейчас';
+      state.durLabel = '1 час';
+      state.durMult = 1;
+      document.getElementById('snackCheckbox').checked = false;
+
+      document.getElementById('modalPcZone').textContent = pc.zone;
+      document.getElementById('modalPcTitle').textContent = pc.zone === 'PlayStation' ? `PS5 #${pc.id}` : `ПК #${pc.id}`;
+      document.getElementById('modalBranchName').textContent = b.address;
+      document.getElementById('dur1h').textContent = fmt(pc.rate);
+      document.getElementById('dur3h').textContent = fmt(pc.rate * 2.6);
+      document.getElementById('dur5h').textContent = fmt(pc.rate * 4.1);
+      updateBookingTotal();
+
+      document.getElementById('bookingModal').classList.remove('hidden');
+      playClick(580, 0.05);
+    }
+
+    function selectStartTime(btn, label) {
+      state.startTime = label;
+      document.querySelectorAll('.time-btn').forEach(b => {
+        b.className = 'time-btn py-2 rounded-xl text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200';
+      });
+      btn.className = 'time-btn py-2 rounded-xl text-xs font-bold bg-red-600 text-white border border-red-600';
+      playClick(480, 0.04);
+    }
+
+    function selectDuration(btn, label, mult) {
+      state.durLabel = label;
+      state.durMult = mult;
+      document.querySelectorAll('.dur-btn').forEach(b => {
+        b.className = 'dur-btn py-2.5 px-3 rounded-xl text-xs font-semibold bg-gray-50 text-gray-700 border border-gray-200 flex justify-between';
+      });
+      btn.className = 'dur-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-red-50 text-red-700 border border-red-500 flex justify-between';
+      updateBookingTotal();
+      playClick(520, 0.04);
+    }
+
+    function updateBookingTotal() {
+      if (!state.selectedPc) return;
+      const base = state.durMult === 0 ? 55000 : state.selectedPc.rate * state.durMult;
+      const snack = document.getElementById('snackCheckbox').checked ? 15000 : 0;
+      document.getElementById('bookingTotal').textContent = fmt(base + snack);
+    }
+
+    function confirmBooking() {
+      const pc = state.selectedPc;
+      const b = currentBranch();
+      if (!pc) return;
+      const base = state.durMult === 0 ? 55000 : pc.rate * state.durMult;
+      const snack = document.getElementById('snackCheckbox').checked ? 15000 : 0;
+      const total = Math.round(base + snack);
+
+      pc.status = 'booked';
+      state.bookings.unshift({
+        id: Date.now(),
+        branchId: b.id,
+        branchShort: b.short,
+        pcId: pc.id,
+        zone: pc.zone,
+        startTime: state.startTime,
+        durLabel: state.durLabel,
+        total
+      });
+      state.transactions.unshift({
+        title: `Бронь ${pc.zone === 'PlayStation' ? 'PS5' : 'ПК'} #${pc.id} (${b.short})`,
+        amount: `-${fmt(total)} сум`,
+        time: 'Только что',
+        positive: false
+      });
+
+      closeModal('bookingModal');
+      renderHalls();
+      playClick(760, 0.1);
+      showToast(`ПК #${pc.id} забронирован (${state.startTime})`);
+    }
+
+    // ---------------- Prices Tab ----------------
+    function renderPrices() {
+      const tariffs = [
+        { name: 'Standard', price: '15 000 сум/ч', tag: 'Базовый', desc: 'RTX 4060 • 240Hz • Механическая клавиатура', zone: 'Standard' },
+        { name: 'VIP', price: '22 000 сум/ч', tag: 'Комфорт', desc: 'RTX 4070 Ti • 360Hz • Кожаные кресла', zone: 'VIP' },
+        { name: 'BootCamp 5x', price: '25 000 сум/ч', tag: 'Для сквадов', desc: 'Отдельная закрытая комната на 5 игроков', zone: 'BootCamp' },
+        { name: 'Утро (08:00–13:00)', price: '10 000 сум/ч', tag: 'Скидка -35%', desc: 'Выгодный старт дня для Standard и VIP', zone: 'Standard' },
+        { name: 'Ночь (22:00–08:00)', price: '55 000 сум', tag: 'Пакет 10 ч', desc: 'Хит клуба — вся ночь по фиксированной цене', zone: 'all' },
+        { name: 'PlayStation 5', price: '30 000 сум/ч', tag: 'Лаунж', desc: '4K OLED TV • 2 геймпада • FC25 / MK1', zone: 'PlayStation' }
+      ];
+
+      document.getElementById('priceCards').innerHTML = tariffs.map(t => `
+        <div class="card p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 mb-0.5">
+              <h3 class="text-sm font-black text-gray-900">${t.name}</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600">${t.tag}</span>
+            </div>
+            <p class="text-[11px] text-gray-500 mb-1.5">${t.desc}</p>
+            <div class="text-sm font-black text-red-600">${t.price}</div>
+          </div>
+          <button onclick="setZone('${t.zone}'); switchTab('halls')" class="shrink-0 px-3 py-2 rounded-xl bg-gray-900 hover:bg-red-600 text-white text-xs font-bold transition">
+            Бронь
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ---------------- Profile & Top-up ----------------
+    function renderProfile() {
+      document.getElementById('profileBalance').textContent = fmt(state.balance);
+      document.getElementById('profileBonus').textContent = fmt(state.bonus);
+      document.getElementById('bookingsCount').textContent = state.bookings.length;
+
+      const bList = document.getElementById('bookingsList');
+      if (state.bookings.length === 0) {
+        bList.innerHTML = `<div class="text-center py-3 text-gray-400">Пока нет активных броней</div>`;
+      } else {
+        bList.innerHTML = state.bookings.map(b => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 border border-gray-200">
+            <div>
+              <div class="font-bold text-gray-900">${b.zone === 'PlayStation' ? 'PS5' : 'ПК'} #${b.pcId} • ${b.zone}</div>
+              <div class="text-[11px] text-gray-500">${b.branchShort} • ${b.startTime} • ${b.durLabel}</div>
+            </div>
+            <button onclick="cancelBooking(${b.id})" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold hover:bg-red-100 transition">
+              Отменить
+            </button>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('txList').innerHTML = state.transactions.slice(0, 6).map(tx => `
+        <div class="flex items-center justify-between text-xs border-b border-gray-100 pb-2 last:border-0 last:pb-0">
+          <div>
+            <div class="font-bold text-gray-900">${tx.title}</div>
+            <div class="text-[10px] text-gray-400">${tx.time}</div>
+          </div>
+          <div class="font-extrabold ${tx.positive ? 'text-emerald-600' : 'text-gray-700'}">${tx.amount}</div>
+        </div>
+      `).join('');
+    }
+
+    function openTopupModal() {
+      document.getElementById('topupCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function selectTopupChip(val) {
+      document.getElementById('topupAmountInput').value = val;
+      document.querySelectorAll('.chip-btn').forEach(btn => {
+        const active = Number(btn.getAttribute('data-chip')) === val;
+        btn.className = active
+          ? 'chip-btn py-2 rounded-xl bg-red-50 border border-red-500 text-xs font-bold text-red-600 transition'
+          : 'chip-btn py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs font-bold text-gray-800 hover:border-red-400 transition';
+      });
+      playClick(500, 0.04);
+    }
+
+    function runTopup(method) {
+      const amount = Math.max(10000, parseInt(document.getElementById('topupAmountInput').value, 10) || 100000);
+      const bonusAdd = Math.round(amount * 0.05);
+      state.balance += amount;
+      state.bonus += bonusAdd;
+      state.transactions.unshift({
+        title: `Пополнение ${method}`,
+        amount: `+${fmt(amount)} сум`,
+        time: 'Только что',
+        positive: true
+      });
+      renderProfile();
+      playClick(820, 0.1);
+      showToast(`Баланс пополнен на ${fmt(amount)} сум через ${method} (+${fmt(bonusAdd)} бонусов)`);
+    }
+
+    function cancelBooking(id) {
+      const idx = state.bookings.findIndex(b => b.id === id);
+      if (idx === -1) return;
+      const b = state.bookings[idx];
+      const pc = state.pcs[b.branchId].find(p => p.id === b.pcId);
+      if (pc) pc.status = 'free';
+      state.bookings.splice(idx, 1);
+      renderProfile();
+      renderHalls();
+      playClick(300, 0.07);
+      showToast(`Бронь ПК #${b.pcId} отменена`);
+    }
+
+    // ---------------- Cases Mini-Game ----------------
+    const prizes = [
+      { label: '+15 000 сум', icon: '💰', badge: 'bg-emerald-50 border-emerald-200 text-emerald-700' },
+      { label: '1 час игры', icon: '⏱️', badge: 'bg-red-50 border-red-200 text-red-700' },
+      { label: 'Энергетик', icon: '⚡', badge: 'bg-amber-50 border-amber-200 text-amber-700' },
+      { label: 'Скидка 20%', icon: '🎫', badge: 'bg-blue-50 border-blue-200 text-blue-700' }
+    ];
+    let isSpinning = false;
+
+    function initCases() {
+      const track = document.getElementById('caseTrack');
+      const items = [];
+      for (let i = 0; i < 32; i++) {
+        const p = prizes[i % prizes.length];
+        items.push(`
+          <div class="w-24 h-24 shrink-0 rounded-2xl bg-white border border-gray-200 shadow-sm flex flex-col items-center justify-center p-2">
+            <span class="text-2xl mb-1">${p.icon}</span>
+            <span class="text-[11px] font-extrabold text-gray-800 text-center leading-tight">${p.label}</span>
+          </div>
+        `);
+      }
+      track.innerHTML = items.join('');
+
+      document.getElementById('prizePoolGrid').innerHTML = prizes.map(p => `
+        <div class="p-2.5 rounded-xl border ${p.badge} flex items-center gap-2 text-xs font-bold">
+          <span>${p.icon}</span><span>${p.label}</span>
+        </div>
+      `).join('');
+    }
+
+    function spinCase() {
+      if (isSpinning) return;
+      isSpinning = true;
+      document.getElementById('caseResult').textContent = '';
+      const track = document.getElementById('caseTrack');
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0px)';
+
+      setTimeout(() => {
+        const winIdx = 18 + Math.floor(Math.random() * 6);
+        const prize = prizes[winIdx % prizes.length];
+        const offset = winIdx * 106 - 108;
+        track.style.transition = 'transform 3s cubic-bezier(0.12, 0.82, 0.14, 1)';
+        track.style.transform = `translateX(-${offset}px)`;
+        playClick(480, 0.06);
+
+        setTimeout(() => {
+          isSpinning = false;
+          document.getElementById('caseResult').textContent = `Выпал приз: ${prize.icon} ${prize.label}!`;
+          playClick(780, 0.12);
+          showToast(`Поздравляем! Вы выиграли: ${prize.label}`);
+        }, 3100);
+      }, 40);
+    }
+
+    // ---------------- Branches Tab ----------------
+    function renderBranches() {
+      document.getElementById('branchesCards').innerHTML = branches.map(b => {
+        const active = b.id === state.branchId;
+        const free = state.pcs[b.id].filter(p => p.status === 'free').length;
+        return `
+          <div class="card p-4 ${active ? 'border-red-500 ring-1 ring-red-500/20' : ''}">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <div>
+                <h3 class="text-base font-black text-gray-900">${b.short}</h3>
+                <div class="text-xs font-semibold text-red-600 flex items-center gap-1 mt-0.5">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> ${b.address}
+                </div>
+              </div>
+              <span class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                ${free} / ${b.total} ПК
+              </span>
+            </div>
+            <p class="text-xs text-gray-500 leading-relaxed mb-3">${b.desc}</p>
+            <div class="flex items-center justify-between text-[11px] font-semibold text-gray-500 mb-3 pb-2.5 border-b border-gray-100">
+              <span>🕒 24/7 без выходных</span>
+              <span>${b.phone}</span>
+            </div>
+            <button onclick="pickBranch('${b.id}'); switchTab('halls')" class="w-full py-2.5 rounded-xl text-xs font-bold transition ${active ? 'bg-gray-100 text-gray-600' : 'bg-red-600 hover:bg-red-700 text-white shadow-sm'}">
+              ${active ? '✓ Выбран этот филиал' : 'Выбрать этот филиал'}
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // ---------------- Modal Helpers ----------------
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderHalls();
+      renderPrices();
+      renderProfile();
+      initCases();
+      renderBranches();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
